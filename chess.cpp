@@ -56,41 +56,65 @@ namespace Logs {
   void saveLogs();
 }
 
-namespace Board {
+
+namespace PieceTypes {
+
   class Piece {
     public:
-      Piece();
-      Piece(Piece &&) = default;
-      Piece(const Piece &) = default;
-      Piece &operator=(Piece &&) = default;
-      Piece &operator=(const Piece &) = default;
-      ~Piece();
+      explicit Piece(Color color) : teamColor(color) {}
 
-      void move() {
-        _move();
+      Piece(Piece&&) = default;
+      Piece& operator=(Piece&&) = default;
+
+      Piece(const Piece&) = delete;
+      Piece& operator=(const Piece&) = delete;
+
+      virtual ~Piece() = default;
+      virtual PieceType pieceName() const = 0;
+
+      Color getColor() const {
+        return teamColor;
       }
 
-      PieceType pieceName() {
-        return pieceType;
+      virtual bool move(Position from, Position to) = 0;
+      int getMoves() const {
+        return numMoves;
       }
 
-      int getMoves() { return numMoves; }
+    protected:
+      void incrementMoves() {
+        ++numMoves;
+      }
 
     private:
-      PieceType pieceType;
-      Health healthStatus; // alive or dead.
-      Color teamColor;
       int numMoves = 0;
-      void _move() {
-        numMoves++;
+      Color teamColor;
+    };
+
+
+  class King : public Piece {
+    public:
+      explicit King(Color color) : Piece(color) {}
+
+      PieceType pieceName() const override {
+        return PieceType::King;
       }
-  };
-  
-  Piece::Piece() {
-  }
-  
-  Piece::~Piece() {
-  }
+
+      bool move(Position from, Position to) override {
+
+        int rowDiff = std::abs(to.row - from.row);
+        int colDiff = std::abs(to.col - from.col);
+
+         return rowDiff <= 1 &&
+                colDiff <= 1 &&
+                (rowDiff + colDiff > 0);
+        }
+    };
+
+}
+
+
+namespace Board {
 
   class Location {
     public:
@@ -114,13 +138,13 @@ namespace Board {
         }
         return PieceType::Empty;
       }
-      Piece* getOccupiedPiece() {
+      PieceTypes::Piece* getOccupiedPiece() {
         return occupiedPiece.get();
       }
   
     private:
       std::string name;
-      std::unique_ptr<Piece> occupiedPiece = nullptr;
+      std::unique_ptr<PieceTypes::Piece> occupiedPiece = nullptr;
   };
 
 
@@ -144,12 +168,13 @@ namespace Board {
       auto place_pieces() {
         // place_pieces logic here;
       }
+
       void display() {
         std::cout << "-----------===Board===------------" << std::endl;
         for (int row = 0; row < 8; row++) {
           std::cout << "| ";
           for (int col = 0; col < 8; col++) {
-            Piece* piece = grid[row][col].getOccupiedPiece();
+            PieceTypes::Piece* piece = grid[row][col].getOccupiedPiece();
             if (piece != nullptr) {
               std::cout << piece->pieceName() << " | ";
             } else {
