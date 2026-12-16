@@ -4,10 +4,10 @@
 
 namespace PieceTypes {
   
-  bool King::move(const Board::Location& from, const Board::Location& to) {
+  bool King::move(const Move& move) {
 
-    int rowdiff = std::abs(to.row - from.row);
-    int coldiff = std::abs(to.col - from.col);
+    int rowdiff = std::abs(move.to.row - move.from.row);
+    int coldiff = std::abs(move.to.col - move.from.col);
 
     return rowdiff <= 1 &&
            coldiff <= 1 &&

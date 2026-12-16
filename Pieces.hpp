@@ -2,6 +2,15 @@
 #include "Enums.hpp"
 #include "Location.hpp"
 
+struct Square {
+  int row;
+  int col;
+};
+
+struct Move {
+  Square from;
+  Square to;
+};
 
 namespace PieceTypes {
   // BASE CLASS
@@ -22,7 +31,7 @@ namespace PieceTypes {
         return teamColor;
       }
 
-      virtual bool move(const Board::Location& from, const Board::Location& to) = 0;
+      virtual bool move(const Move& move) = 0;
       int getMoves() const {
         return numMoves;
       }
@@ -45,7 +54,7 @@ namespace PieceTypes {
       PieceType pieceName() const override {
         return PieceType::King;
       }
-      bool move(const Board::Location& from, const Board::Location& to) override;
+      bool move(const Move& move) override;
 
     };
 
