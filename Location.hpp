@@ -32,6 +32,15 @@ namespace Board {
         col = colnum;
       }
       int row, col;
+      // in class implementation
+      // To Check we need to
+      // TODO:
+      // - Set Logic to check whether it can actually move here
+      //   seeing that there are no pieces in between the location to and from
+      // - movePiece will give final say, and try saving the logfile
+      bool validMoves(PieceType::Piece& pieceObject) = 0;
+
+      bool movePiece(toRow, toCol) = 0;
 
     private:
       std::string name;

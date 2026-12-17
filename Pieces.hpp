@@ -55,8 +55,17 @@ namespace PieceTypes {
         return PieceType::King;
       }
       bool move(const Move& move) override;
-
     };
+
+  class Rook : public Piece {
+    public:
+      explicit Rook(Color Color) : Piece(Color) {}
+
+      PieceType pieceName() const override {
+        return PieceType::Rook;
+      }
+      bool move(const Move& move) override;
+  }
 
 }
 
